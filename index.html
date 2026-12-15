@@ -433,6 +433,12 @@
         </div>
         <button id="manualAdd" class="btn-ghost">Добави ръчно</button>
       </div>
+      <button id="importToggle" class="link-btn">+ Импорт от Дух</button>
+      <div id="importBox" class="manual-box" style="display:none">
+        <textarea id="importText" rows="5" placeholder="Постави тук текста от Дух, напр.:&#10;2026-12-14 | breakfast | Чиа, овес, мляко, протеин | P2.2 C2.5 F2.1" style="width:100%;background:var(--ink-2);border:1px solid var(--line);border-radius:11px;padding:12px;font-size:13px;color:inherit"></textarea>
+        <button id="importAdd" class="btn-ghost">Импортирай</button>
+        <div class="food-hint">Един ред = едно хранене: дата | хранене | име | P… C… F… (блокове)</div>
+      </div>
     </div>
 
     <div id="foodTotals"></div>
@@ -1237,6 +1243,30 @@ function addManual(){
   ['mName','mP','mC','mF'].forEach(id=>document.getElementById(id).value='');
   renderFood(); toast('Добавено ръчно');
 }
+function addImport(){
+  const raw=document.getElementById('importText').value||'';
+  const mealMap={breakfast:'breakfast',lunch:'lunch',snack:'snack',dinner:'dinner',late:'late','закуска':'breakfast','обяд':'lunch','следобедна':'snack','вечеря':'dinner','късно':'late'};
+  let added=0, skipped=0;
+  raw.split(/\r?\n/).forEach(line=>{
+    const t=line.trim(); if(!t || /^fitness-import/i.test(t)) return;
+    const parts=t.split('|').map(s=>s.trim());
+    if(parts.length<4){ skipped++; return; }
+    const date=/^\d{4}-\d{2}-\d{2}$/.test(parts[0])?parts[0]:todayISO();
+    const meal=mealMap[(parts[1]||'').toLowerCase()]||currentMeal;
+    const name=(parts[2]||'Импорт').replace(/[<>&"]/g,'');
+    const seg=parts.slice(3).join(' ').replace(/,/g,'.');
+    const grab=re=>{ const m=seg.match(re); return m?parseFloat(m[1]):0; };
+    const p=grab(/\bP\s*([0-9]+(?:\.[0-9]+)?)/i), c=grab(/\bC\s*([0-9]+(?:\.[0-9]+)?)/i), fb=grab(/\bF\s*([0-9]+(?:\.[0-9]+)?)/i);
+    if(p<=0&&c<=0&&fb<=0){ skipped++; return; }
+    const mac=entryMacros(p,c,fb);
+    state.food.push({ id:Date.now()+added, date, meal, name, qty:null, unit:'импорт', cat:'X', pB:p, cB:c, fB:fb, kcal:mac.kcal });
+    added++;
+  });
+  if(!added){ toast('Не разпознах редове за импорт'); return; }
+  DB.set(K.food,state.food);
+  document.getElementById('importText').value='';
+  renderFood(); toast('Импортирани: '+added+(skipped?' · пропуснати: '+skipped:''));
+}
 
 /* ============================================================
    RENDER: BALANCE
@@ -1366,6 +1396,8 @@ document.getElementById('foodAdd').onclick=addFood;
 document.getElementById('foodQty').addEventListener('keydown',e=>{ if(e.key==='Enter') addFood(); });
 document.getElementById('manualToggle').onclick=()=>{ const b=document.getElementById('manualBox'); b.style.display=b.style.display==='none'?'block':'none'; };
 document.getElementById('manualAdd').onclick=addManual;
+document.getElementById('importToggle').onclick=()=>{ const b=document.getElementById('importBox'); b.style.display=b.style.display==='none'?'block':'none'; };
+document.getElementById('importAdd').onclick=addImport;
 document.getElementById('pfSave').onclick=saveProfile;
 
 /* ============================================================
