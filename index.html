@@ -809,6 +809,9 @@ const CORE_LIBRARY = [
   ['coreVacuum','Стомашен вакуум','Stomach Vacuum','Без уред',3,'15–20 сек × 5 дишания','Напречен корем (талия)','stomachVacuum'],
   ['coreCableRotation','Права ротация на кабел','Standing Cable Rotation','Кабелна станция (на гърдите)',3,'10–12 на страна','Кос корем (талия)','cableRotation'],
   ['coreMcgill','Коремно повдигане (МакГил)','McGill Curl-Up','Постелка, ръка под кръста',3,'6–8 на страна','Корем (директен)','mcgillCurlUp'],
+  ['coreKegelSlow','Кегел — бавно задържане','Kegel Slow Hold','Без уред (легнал или седнал)',3,'10 × 5–10 сек задържане','Тазово дъно','kegelSlow'],
+  ['coreKegelFast','Кегел — бързи контракции','Kegel Quick Flicks','Без уред (легнал или седнал)',3,'10–15 бързи стискания','Тазово дъно','kegelFast'],
+  ['coreKegelBridge','Кегел с мост','Kegel Glute Bridge','Постелка',3,'10–12','Тазово дъно / седалище','kegelBridge'],
 ];
 const CORE_MAP={}; CORE_LIBRARY.forEach(e=>{ CORE_MAP[e[0]]=e; EX_INDEX[e[0]]={name:e[1],day:'core'}; });
 
@@ -866,6 +869,9 @@ const EX_ART={
   stomachVacuum:()=>`${G}<circle class="head" cx="60" cy="26" r="6"/><path class="fig" d="M60 32 V40 Q54 50 60 58 Q66 50 60 40"/><path class="fig" d="M60 58 l-7 18 M60 58 l7 18"/><path class="fig" d="M60 36 L48 44"/><path class="fig" d="M60 36 L72 44"/><text x="60" y="76" fill="#8494AB" font-size="9" font-family="Space Mono" text-anchor="middle">издишай</text>`,
   cableRotation:()=>`${G}<path class="grd" d="M100 16 V70"/><line class="eq" x1="100" y1="40" x2="66" y2="42"/><circle class="head" cx="54" cy="34" r="6"/><path class="fig" d="M54 40 V58"/><path class="fig" d="M54 58 l-7 18 M54 58 l7 18"/><path class="fig" d="M54 44 H30"/>${dn(24,44,60)}`,
   mcgillCurlUp:()=>`${G}<circle class="head" cx="26" cy="48" r="6"/><path class="fig" d="M32 50 H60"/><path class="fig" d="M60 50 L66 62 L64 74"/><path class="fig" d="M46 50 L44 62 L52 66"/>${up(30,44,34)}`,
+  kegelSlow:()=>`${G}<circle class="head" cx="24" cy="58" r="6"/><path class="fig" d="M30 58 H62"/><path class="fig" d="M62 58 L76 50 L80 72"/><path class="fig" d="M62 58 L70 66 L68 74"/><circle class="eqf" cx="58" cy="52" r="3"/>${up(58,46,36)}<text x="60" y="24" fill="#8494AB" font-size="9" font-family="Space Mono" text-anchor="middle">5–10 сек</text>`,
+  kegelFast:()=>`${G}<circle class="head" cx="60" cy="26" r="6"/><path class="fig" d="M60 32 V58"/><path class="fig" d="M60 58 l-7 18 M60 58 l7 18"/><path class="fig" d="M60 38 L46 48"/><path class="fig" d="M60 38 L74 48"/><circle class="eqf" cx="60" cy="54" r="3"/>${up(60,48,40)}${dn(84,40,52)}<text x="60" y="14" fill="#8494AB" font-size="9" font-family="Space Mono" text-anchor="middle">бързо</text>`,
+  kegelBridge:()=>`${G}<circle class="head" cx="24" cy="58" r="6"/><path class="fig" d="M30 58 L54 48"/><path class="fig" d="M54 48 L70 56 L70 74"/><path class="fig" d="M54 48 L64 62 L62 74"/><circle class="eqf" cx="50" cy="44" r="3"/>${up(50,38,28)}`,
   abMachine:()=>`${G}<path class="grd" d="M94 10 V74"/><rect class="bench" x="86" y="32" width="10" height="32" rx="2"/><line class="eq" x1="58" y1="16" x2="94" y2="16"/><line class="eq" x1="58" y1="16" x2="54" y2="36"/><rect class="eqf" x="48" y="34" width="13" height="5" rx="2"/><rect class="bench" x="38" y="58" width="28" height="6" rx="2"/><path class="grd" d="M44 64 V74 M62 64 V74"/><circle class="head" cx="48" cy="32" r="6"/><path class="fig" d="M48 38 L56 56"/><path class="fig" d="M56 56 L50 58 M56 56 L68 60 L68 72"/><path class="fig" d="M48 42 L54 38"/><path class="arw" d="M38 42 q-1 11 8 15"/><path class="arw" d="M43 53 l2 6 l5 -2"/>`,
   _default:()=>`${G}<circle class="head" cx="60" cy="34" r="6"/><path class="fig" d="M60 40 V60 M60 60 l-7 16 M60 60 l7 16 M48 48 H72"/><rect class="eqf" x="44" y="45" width="4" height="8" rx="1"/><rect class="eqf" x="72" y="45" width="4" height="8" rx="1"/>`
 };
@@ -933,6 +939,9 @@ const CUES={
   stomachVacuum:'Издишай напълно и дръпни пъпа навътре към гръбнака; дишай леко и задръж позата.',
   cableRotation:'Ротацията идва от таза и торса с изправен гръб; контролирай връщането назад, без замах.',
   mcgillCurlUp:'Ръка под извивката на кръста за опора; повдигни само главата и раменете на няколко см — без пълен коремен crunch.',
+  kegelSlow:'Стегни мускулите на тазовото дъно, сякаш спираш струята, задръж 5–10 сек и отпусни напълно за същия интервал; дишай спокойно, без стягане на корема, бедрата и седалището.',
+  kegelFast:'Бързи, кратки стискания и пълни отпускания на тазовото дъно в ритъм около 1 сек; не задържай дъха и не включвай корема и седалището.',
+  kegelBridge:'Повдигни таза в мост, стегни тазовото дъно и седалището в горната точка за 3–5 сек, после спусни бавно и отпусни напълно преди следващото повторение.',
   abMachine:'Намести седалката спрямо оста; лакти на подложките, дръж леко; свий корема и дръпни гърдите към таза бавно.'
 };
 function hlMarks(p){ return (HL[p]||[]).map(([x,y])=>`<circle class="hl-glow" cx="${x}" cy="${y}" r="7"/><circle class="hl-dot" cx="${x}" cy="${y}" r="2.6"/>`).join(''); }
